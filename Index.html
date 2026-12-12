@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day after day — словарь</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#eaf0eb;color:#192c22;font:1rem/1.5 system-ui,sans-serif}
+main{min-height:100svh;max-width:58rem;margin:auto;padding:clamp(.9rem,4vw,3rem);display:grid;align-content:center;gap:1rem}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+button{font:inherit;font-weight:650;color:inherit;background:#fff;border:1px solid #82998b;border-radius:.8rem;padding:.75rem 1rem;cursor:pointer}
+button:hover{background:#f1f8f2} button:focus-visible,summary:focus-visible{outline:3px solid #256144;outline-offset:3px} button:disabled{opacity:.45;cursor:default}
+details{background:#fff;border:1px solid #b3c6b8;border-radius:1.35rem;overflow:hidden;box-shadow:0 .5rem 2rem #203e2714}
+summary{display:grid;align-content:center;gap:1.15rem;cursor:pointer;min-height:clamp(16rem,48vh,28rem);padding:clamp(1.1rem,5vw,3rem);text-align:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+#word{font-size:clamp(2rem,7vw,4rem);line-height:1.12;overflow-wrap:anywhere}
+#definition,#translation{font-size:clamp(1.25rem,3.5vw,2rem);line-height:1.35}
+#hint{font-size:.95rem;color:#466353}
+#translation{padding:1rem;text-align:center;border-top:1px solid #d1e0d6;background:#e4f2e8;font-weight:650;margin:0}
+#message{margin:0;color:#7b381e} #message:empty{display:none}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:420px){nav button{padding:.65rem .25rem;font-size:.9rem}}
+select{font:inherit;color:inherit;background:#fff;border:1px solid #82998b;border-radius:.65rem;padding:.55rem;max-width:min(75vw,28rem)} header label{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}@media (min-width:760px){
+main{width:min(100%,58rem);padding:2rem 3rem}
+nav{grid-template-columns:1fr 1fr 1fr}
+}
+@media (max-width:759px){
+main{min-height:100vh;min-height:100dvh;align-content:start;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:.75rem}
+header{display:grid;grid-template-columns:1fr auto;gap:.55rem}
+header label{display:grid;grid-template-columns:auto minmax(0,1fr);grid-column:1/-1}
+header select{width:100%;max-width:none;min-height:44px}
+summary{min-height:clamp(12rem,45svh,23rem);gap:.8rem;touch-action:pan-y pinch-zoom}
+nav button{min-height:48px}
+}
+@media (max-height:520px) and (orientation:landscape){
+main{align-content:start;padding-block:.65rem}
+summary{min-height:9rem;padding-block:.85rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header><label>Раздел <select id="section" aria-label="Раздел юнита"></select></label><output id="position" aria-live="polite"></output><button id="shuffle" type="button">Перемешать</button></header>
+<details id="card">
+<summary><strong id="word" lang="en"></strong><span id="definition" lang="en"></span><span id="hint">Показать перевод</span></summary>
+<p id="translation"></p>
+</details>
+<nav aria-label="Управление карточками"><button id="prev" type="button">← Назад</button><button id="speak" type="button">Озвучить</button><button id="next" type="button">Вперёд →</button></nav>
+<p id="message" role="status"></p>
+</main>
+<script>
+const entries = [["daily routine","The things you do every day.","распорядок дня"],["dormitory","A room where several students sleep.","общая спальня, дортуар"],["dungeon","A dark room under a castle, often used as a prison.","подземелье"],["greenhouse","A glass building where people grow plants.","теплица"],["common room","A room where people in a school can sit and spend time together.","общая комната"],["have a shower","To wash your body under falling water.","принимать душ"],["get dressed","To put on your clothes.","одеваться"],["rarely","Not often.","редко"],["pastime","Something you like to do in your free time.","занятие на досуге"],["eat out","To have a meal in a restaurant.","есть вне дома"],["windsurfing","A sport where you stand on a board and use a sail to move on water.","виндсёрфинг"],["sitcom","A funny TV series with the same characters in each episode.","комедийный сериал"],["soap opera","A TV series about the lives and problems of a group of people.","мыльная опера"],["reality show","A TV programme about real people in different situations.","реалити-шоу"],["talk show","A TV programme where a host talks to guests.","ток-шоу"],["science fiction","Stories about things like future technology or life on other planets.","научная фантастика"],["thriller","A film or story that makes you feel excited and worried about what will happen.","триллер"],["boring","Not interesting.","скучный"],["disgusting","Very unpleasant, especially to smell, taste or look at.","отвратительный"],["enjoyable","Nice or fun to do, watch or experience.","приятный, доставляющий удовольствие"],["awful","Very bad or unpleasant.","ужасный"],["count me in","I want to join you.","я с вами, я участвую"],["not really my thing","Something I do not enjoy very much.","не совсем моё"],["rating","A number or sign that shows who can watch a film.","возрастной рейтинг фильма"],["carry out a survey","To ask people the same questions to learn what they think or do.","проводить опрос"],["keep notes","To write down important information so you can use it later.","вести записи"],["scout","A member of a group for young people who learn skills such as camping.","скаут"],["put up a tent","To make a tent ready to sleep or stay in.","ставить палатку"],["tie a knot","To join or hold something by making a loop in a rope or string.","завязывать узел"],["campfire","A fire people make outside when they go camping.","костёр в походе"],["semi-detached house","A house joined to one other house on one side.","дом на две семьи с общей стеной"],["pocket money","Money that parents give a child to spend.","карманные деньги"],["get along with","To have a friendly relationship with someone.","ладить с кем-либо"],["argue","To speak angrily to someone because you disagree.","спорить, ссориться"],["leisure activities","Things people do for fun when they are free.","занятия в свободное время"],["surf the net","To look at different websites.","сидеть в интернете, просматривать сайты"],["make an appointment","To agree on a time to meet someone.","договариваться о встрече, записываться на приём"],["cancel an appointment","To say that a planned meeting will not happen.","отменять встречу или запись"],["I can’t make it","I cannot come at the planned time.","я не смогу прийти"],["have a cold","To be ill with a runny nose, a cough or a sore throat.","быть простуженным"],["toothache","Pain in or around a tooth.","зубная боль"],["excitement","The feeling you have when something good or interesting is about to happen.","волнение, радостное возбуждение"],["pavement","In British English, the part at the side of a road where people walk.","тротуар"],["measurement","A number that shows how long, heavy or big something is.","результат измерения, мерка"],["line graph","A graph that uses a line to show how numbers change.","линейный график"],["bar graph","A graph that uses bars of different lengths or heights to show numbers.","столбчатая диаграмма"],["pie chart","A circle divided into pieces that show parts of a whole.","круговая диаграмма"],["graduate","A person who has finished a course at a school or university.","выпускник"],["compare","To look at two or more things and see how they are alike or different.","сравнивать"],["get up","To leave your bed after sleeping.","вставать с постели"],["brush your teeth","To clean your teeth with a toothbrush.","чистить зубы"],["have lessons","To spend time in class learning a subject.","быть на уроках"],["after school","When the school day is over.","после уроков"],["help around the house","To do small jobs at home to help your family.","помогать по дому"],["at midnight","At twelve o’clock at night.","в полночь"],["on foot","By walking.","пешком"],["be late for class","To arrive after a lesson has started.","опаздывать на урок"],["spend your free time","To use the time when you are not at school or work.","проводить свободное время"],["once a week","One time each week.","раз в неделю"],["twice a week","Two times each week.","два раза в неделю"],["three times a week","On three days or occasions each week.","три раза в неделю"],["quiz","A game or activity in which you answer questions.","викторина"],["Herbology","The school subject about magical plants in Harry Potter.","травология"],["Quidditch","A sport played on flying broomsticks in Harry Potter.","квиддич"],["broomstick","The long handle of a broom, or a broom used for flying in stories.","метла, ручка метлы"],["hide-and-seek","A game where one person looks for the others who are hiding.","прятки"],["do magic tricks","To do things that look like magic to the people watching.","показывать фокусы"],["TV programme","Something you can watch on television.","телепередача"],["drama","A TV programme or play that tells a serious story.","драма, драматический сериал"],["sports show","A TV programme about sports or sports events.","спортивная передача"],["music show","A TV programme with music or performances.","музыкальная передача"],["the news","A programme about important things that have happened recently.","новости"],["viewing habits","What people usually watch and when they watch it.","привычки телезрителей"],["entertainment","Things people watch, listen to or do for fun.","развлечения"],["preference","Something you like more than another choice.","предпочтение"],["suggestion","An idea about what someone could do.","предложение, идея"],["Are you free tonight?","Do you have time to meet or do something this evening?","Ты сегодня вечером свободен?"],["Would you like to join me?","Do you want to come with me or do this with me?","Хочешь присоединиться ко мне?"],["star in a film","To be one of the main actors in a film.","играть главную роль в фильме"],["be on TV","To be shown on television.","идти по телевизору"],["exciting","Making you feel very interested or excited.","увлекательный, захватывающий"],["dull","Not interesting or exciting.","скучный, унылый"],["terrible","Very bad.","ужасный"],["horrible","Very unpleasant or bad.","ужасный, отвратительный"],["endless","Having no end, or feeling as if it will never end.","бесконечный"],["useless","Not helping you do what you need to do.","бесполезный"],["careless","Not doing something with enough care or attention.","небрежный"],["heroic","Very brave.","героический"],["impressive","So good or unusual that you notice and admire it.","впечатляющий"],["Yuck!","Something you say when you think a thing is disgusting.","Фу!"],["Ugh!","A sound you make when something is unpleasant or annoying.","Фу! Ух!"],["poster","A large printed notice or picture on a wall.","плакат, афиша"],["class survey","A set of questions you ask people in your class and report the answers to.","опрос в классе"],["very few","Only a small number.","очень мало, совсем немногие"],["none of","Not one of the people or things in a group.","никто из, ни один из"],["go camping","To spend time outside and sleep in a tent.","отправляться в поход с палаткой"],["scout leader","The person who is in charge of a group of scouts.","руководитель скаутского отряда"],["go climbing","To climb rocks, mountains or a climbing wall as an activity.","заниматься скалолазанием"],["put on a uniform","To get dressed in clothes that members of a group all wear.","надевать форму"],["set off","To start a journey.","отправляться в путь"],["absolutely","Completely, or very strongly.","абсолютно, совершенно"],["spidergram","A diagram with one main idea in the middle and other ideas around it.","схема-«паучок»"],["linker","A word or phrase that connects ideas or events.","слово-связка"],["after that","After the event you have just talked about.","после этого"],["interview","A conversation in which one person asks another questions.","интервью"],["start and finish school","To begin and end the school day.","начинать и заканчивать учебный день"],["spend money on","To use money to buy or pay for something.","тратить деньги на"],["agree with","To think the same thing as another person.","соглашаться с кем-либо"],["have a good time","To enjoy what you are doing.","хорошо проводить время"],["teenage life","The way people aged thirteen to nineteen live.","жизнь подростков"],["Shall we say …?","Is this time or place good for you?","Договоримся на …?"],["some other time","At a different time, not now or as planned.","в другой раз"],["get better soon","Something you say to an ill person when you hope they will feel well soon.","поправляйся скорее"],["I’m afraid …","A polite way to give someone bad news or say no.","Боюсь, что…; К сожалению…"],["school meeting","A planned time when people meet to talk about school matters.","школьное собрание"],["shopping centre","A large place with many shops together.","торговый центр"],["cancel a trip","To decide that a planned journey will not happen.","отменять поездку"],["canal","A long, narrow channel made for boats or for carrying water.","канал"],["pass on information","To give information to another person.","передавать информацию"],["show the results","To present what you found out, for example after a survey.","показывать результаты"],["horizontal","Going from left to right, like a flat line.","горизонтальный"],["vertical","Going straight up and down.","вертикальный"],["section","One part of something such as a chart.","часть, сектор"],["number of students","How many students there are.","число учеников"],["Internet use","How people use the Internet or how much they use it.","использование интернета"]];
+const sections = [["4a · Day in, Day out",[0,1,2,3,4,5,6,7,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66]],["4b · How about …?",[8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94]],["4c · My favourite day",[26,27,28,29,95,96,97,98,99,100,101,102,103]],["4d · Culture Corner",[30,31,32,33,34,35,104,105,106,107,108,109]],["English in Use · Making / Cancelling an Appointment",[36,37,38,39,40,41,42,43,110,111,112,113,114,115,116,117]],["Extensive Reading · Drawing Numbers",[44,45,46,47,48,118,119,120,121,122,123,124]]];
+let order = [...sections[0][1]];
+let index = 0;
+const get = id => document.getElementById(id);
+const card = get('card');
+const message = get('message');
+const speech = window.speechSynthesis;
+const canSpeak = Boolean(speech && window.SpeechSynthesisUtterance);
+let currentAudio;
+function stopAudio() {
+  currentAudio = undefined;
+  if (canSpeak) speech.cancel();
+}
+function render(autoSpeak = true) {
+  stopAudio();
+  const [word, definition, translation] = entries[order[index]];
+  card.open = false;
+  get('word').textContent = word;
+  get('definition').textContent = definition;
+  get('translation').textContent = translation;
+  get('hint').textContent = 'Показать перевод';
+  get('position').textContent = (index + 1) + ' / ' + order.length;
+  get('prev').disabled = index === 0;
+  get('next').disabled = index === order.length - 1;
+  message.textContent = canSpeak ? '' : 'В этом браузере озвучка недоступна.';
+  if (autoSpeak && canSpeak) speak();
+}
+function move(delta) {
+  const target = index + delta;
+  if (target >= 0 && target < order.length) {
+    index = target;
+    render();
+  }
+}
+get('prev').onclick = () => move(-1);
+get('next').onclick = () => move(1);
+get('shuffle').onclick = () => {
+  const visible = order[index];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  if (order[0] === visible) [order[0], order[1]] = [order[1], order[0]];
+  index = 0;
+  render();
+};
+get('speak').disabled = !canSpeak;
+function speak() {
+  stopAudio();
+  message.textContent = '';
+  const utterance = new SpeechSynthesisUtterance(entries[order[index]][0]);
+  const voices = speech.getVoices();
+  const voice = voices.find(item => item.lang.toLowerCase() === 'en-gb')
+    || voices.find(item => /^en[-_]/i.test(item.lang));
+  utterance.lang = voice ? voice.lang : 'en-GB';
+  if (voice) utterance.voice = voice;
+  utterance.rate = 0.9;
+  currentAudio = utterance;
+  utterance.onerror = () => {
+    if (currentAudio === utterance) message.textContent = 'Не удалось озвучить слово. Проверьте, доступен ли английский голос в браузере или системе.';
+  };
+  speech.speak(utterance);
+}
+card.addEventListener('toggle', () => {
+  get('hint').textContent = card.open ? 'Скрыть перевод' : 'Показать перевод';
+});
+window.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
+  if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
+});
+get('speak').onclick = speak;
+const sectionSelect = get('section');
+sections.forEach(([name], id) => sectionSelect.add(new Option(name, id)));
+sectionSelect.onchange = () => {
+  order = [...sections[Number(sectionSelect.value)][1]];
+  index = 0;
+  render();
+};
+let swipe;
+const surface = card.querySelector('summary');
+surface.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch' && event.isPrimary) swipe = [event.clientX, event.clientY];
+});
+surface.addEventListener('pointercancel', () => { swipe = undefined; });
+surface.addEventListener('pointerup', event => {
+  if (!swipe || event.pointerType !== 'touch') return;
+  const dx = event.clientX - swipe[0];
+  const dy = event.clientY - swipe[1];
+  swipe = undefined;
+  if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  const cancelTap = click => click.preventDefault();
+  surface.addEventListener('click', cancelTap, { capture: true, once: true });
+  setTimeout(() => surface.removeEventListener('click', cancelTap, true), 350);
+  event.stopPropagation();
+  move(dx < 0 ? 1 : -1);
+});
+render(false);
+window.addEventListener('pointerup', event => {
+  if (canSpeak && !event.target.closest('button, select, option, label')) speak();
+}, { once: true });
+</script>
+</body>
+</html>
+
+
+
